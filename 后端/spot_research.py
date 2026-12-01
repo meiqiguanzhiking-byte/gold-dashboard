@@ -5,6 +5,7 @@ import re
 from datetime import datetime
 
 from config import DATA_DIR
+from fx_provenance import cny_carry_records, carry_note
 
 SOURCE = DATA_DIR / "现价量化数据表" / "原表" / "境内外现价价差_全历史.csv"
 COLUMNS = [
@@ -75,6 +76,9 @@ def read_spot_market(path=SOURCE, *, include_columns=None):
         valid = [point[0] for point in points if point[index] is not None]
         column.update(missing=sum(point[index] is None for point in points),
                       start=valid[0] if valid else None, end=valid[-1] if valid else None)
+    carries = cny_carry_records({point[0]: point[4] for point in points})
     return {"source": path.name, "source_location": "现价量化数据表/原表/" + path.name,
+            "cny_carried_records": carries,
+            "provenance_notes": [carry_note(day, record) for day, record in sorted(carries.items())],
             "excluded_columns": excluded, "columns": columns, "points": points,
             "start": points[0][0] if points else None, "end": points[-1][0] if points else None}

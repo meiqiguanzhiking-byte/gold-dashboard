@@ -20,6 +20,7 @@ from daily_news import public_news
 from spot_research import read_spot_market, SOURCE as SPOT_RESEARCH_SOURCE
 
 METADATA_FIELDS = (
+    "cny_carried_records",
     "indicator_id", "indicator_name", "unit", "frequency", "source", "sheet", "updated_at",
     "coverage_start", "coverage_end", "record_count", "valid_count", "missing_count", "status", "statuses",
     "delay_days", "automation_status", "fund", "region", "country",

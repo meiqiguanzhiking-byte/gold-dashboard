@@ -168,7 +168,8 @@ onBeforeUnmount(() => { controller.abort(); axes?.dispose(); chart?.dispose() })
       </div>
     </div>
     </div>
-    <p v-if="data" class="source-note">来源：{{ data.source_location || data.source }}。按文件观察日展示，缺失保留断点，不补零、不前值填充。
+    <p v-if="data" class="source-note">来源：{{ data.source_location || data.source }}。按文件行日期展示，缺失保留断点，不补零；源文件已有的授权沿用值保留并标注。
+      <span v-for="text in data.provenance_notes || []" :key="text">{{ text }} </span>
       <span v-for="column in data.columns.filter(item => selected.includes(item.id) && item.missing)" :key="column.id">{{ column.name }}缺失 {{ column.missing }} 个观察日。 </span>
     </p>
   </article>

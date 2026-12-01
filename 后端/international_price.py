@@ -4,6 +4,7 @@ import math
 import pandas as pd
 
 from price import SOURCE as DOMESTIC_SOURCE
+from fx_provenance import cny_carry_records, annotate_cny
 
 SOURCE = "伦敦金现与汇率_北京时间1530收盘价.xlsx"
 SHEET = "北京时间1530"
@@ -46,6 +47,9 @@ def add_international_price_indicators(builder):
                            warnings=([USDCNY_TIMING_NOTE, USDCNY_QUALITY_NOTE] if key == "usdcny" else []) + ["来源为Barchart市场报价；伦敦金现不是LBMA AM/PM定盘价；汇率分别为离岸CNH、在岸CNY市场报价，不是人民币中间价。",
                                      "缺失不补零、不前值填充，最新期缺失不回退。"])
         finish_change(item)
+        if key == "usdcny":
+            carries = cny_carry_records({p["observation_date"]: p["value"] for p in item["history"]})
+            annotate_cny(item, carries)
 
     volatility = builder.tables.get((VOLATILITY_SOURCE, None))
     volatility_frame = volatility.frame.copy() if volatility else pd.DataFrame(columns=["时间", "波动率"])
@@ -111,6 +115,7 @@ def add_international_price_indicators(builder):
     latest_valid = item["latest_available"]
     item["metadata"]["latest_valid_date"] = latest_valid["observation_date"] if latest_valid else None
     item["latest"].update(item["metadata"])
+    annotate_cny(item, carries)
     add_implied_exchange_rates(builder)
 
 
@@ -150,6 +155,8 @@ def add_implied_exchange_rates(builder):
                                                  if items[k]["metadata"]["updated_at"]), default=None)
         item["metadata"]["latest_valid_date"] = (item["latest_available"] or {}).get("observation_date")
         item["latest"].update(item["metadata"])
+        if fx == "usdcny":
+            annotate_cny(item, items["usdcny"]["metadata"].get("cny_carried_records", {}))
 
 
 def add_treasury_yield_indicators(builder):

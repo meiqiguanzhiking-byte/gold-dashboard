@@ -103,11 +103,13 @@ export function briefPoint(item, reportDate, exactDate) {
 
 export function briefRow(item, reportDate, label, { exactDate, kind = 'quantity', unit, reason, digits = item?.metadata.display_digits ?? 2 } = {}) {
   const p = briefPoint(item, reportDate, exactDate)
+  const carry = item?.metadata.cny_carried_records?.[p.date]
   const actualUnit = unit ?? p.unit
   const suffix = kind === 'pp' ? '个百分点' : actualUnit
   const change = isNumber(p.change) ? `${signedText(p.change, digits)} ${suffix}` + (kind === 'percent' ? `（${isNumber(p.percent) ? signedText(p.percent) + '%' : '涨跌幅暂不可计算'}）` : '') : '变化暂不可计算'
   return { ...p, label, source: sourceLabel(item?.metadata), unit: actualUnit, valueText: isNumber(p.value) ? numberText(p.value, digits) : typeof p.value === 'string' && p.value.trim() ? p.value : '数据暂缺',
     changeText: typeof p.value === 'string' ? '变化不适用' : change,
+    detailText: carry ? `在岸CNY沿用 ${carry.source_observation_date} 的 ${carry.value.toFixed(4)}，非当日新报价` : '',
     comparisonText: isNumber(p.change) ? `较 ${p.previousDate}` : '无有效比较基准', reason: p.value == null ? reason || '最新观察期缺失，不以前期值替代。' : '' }
 }
 

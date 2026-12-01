@@ -19,6 +19,7 @@ const frequency = computed(() => [...new Set(available.value.map(s => s.item.met
 const unit = computed(() => [...new Set(available.value.map(s => s.item.metadata.unit))].join(' / ') || '单位未提供')
 const latestDate = computed(() => available.value.map(s => s.item.metadata.coverage_end).filter(Boolean).sort().at(-1))
 const sources = computed(() => [...new Set(available.value.map(s => sourceLabel(s.item.metadata)))].join('；'))
+const carryNotes = computed(() => [...new Set(available.value.flatMap(s => Object.entries(s.item.metadata.cny_carried_records || {}).map(([day, record]) => `${day} 在岸CNY沿用 ${record.source_observation_date} 的 ${record.value.toFixed(4)}；相关价差和溢价使用该沿用值，非当日新报价。`)))])
 const histories = computed(() => available.value.map(s => filteredHistory(s.item, localRange.value, latestDate.value)))
 const dates = computed(() => [...new Set(histories.value.flatMap(h => h.map(p => p.observation_date)))].sort())
 const validCount = computed(() => histories.value.reduce((sum, h) => sum + h.filter(numeric).length, 0))
@@ -107,6 +108,7 @@ onBeforeUnmount(() => { adaptive?.dispose(); chart?.dispose() })
     <div class="chart-caption"><span>{{ coverage }}</span><span>{{ note || '图例可开关；空值不按 0 处理' }}</span></div>
     <div v-if="axisInfo" class="axis-note">{{ axisInfo }}</div>
     <div class="chart-source">来源：{{ sources || '未提供' }}</div>
+    <div v-for="text in carryNotes" :key="text" class="axis-note">{{ text }}</div>
   </article>
 </template>
 
