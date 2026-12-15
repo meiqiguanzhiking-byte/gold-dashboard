@@ -29,6 +29,7 @@ const sourceLabels = {
   '全球央行购金.csv': 'WGC 世界黄金协会',
   'COFER_全球币种份额.csv': 'IMF 国际货币基金组织（COFER）',
   '全球黄金季度供需分项.xlsx': 'WGC 世界黄金协会',
+  '美债总额和金债比.xlsx': '美国财政部；IMF iFinD 世界黄金储备；Barchart 伦敦金现',
   '伦敦金现与汇率_北京时间1530收盘价.xlsx': 'Barchart 官网',
   '黄金ETF波动率指数.csv': 'Cboe 芝加哥期权交易所',
   'VIX.csv': 'Cboe 芝加哥期权交易所',

@@ -81,6 +81,7 @@ const healthModuleRules = [
   { id: 'comex-options-delta', title: 'COMEX黄金期权Delta当量总持仓', sources: ['COMEX黄金期权Delta当量总持仓.csv'] },
   { id: 'cofer', title: '全球已分配外汇储备币种份额', sources: ['COFER_全球币种份额.csv'] },
   { id: 'gold-supply-demand', title: '全球黄金供给需求分项', sources: ['全球黄金季度供需分项.xlsx'] },
+  { id: 'gold-debt', title: '美债总额与金债比', sources: ['美债总额和金债比.xlsx'] },
   { id: 'comex-delivery', title: 'COMEX实物交割', fileSources: ['黄金交割.xlsx'] },
 ]
 const healthPickerOptions = healthModuleRules.map(({ id, title }) => ({ id, title }))
@@ -445,8 +446,16 @@ onMounted(loadAll)
         </div>
       </DashboardSection>
 
+      <DashboardSection id="gold-debt" title="美债总额与金债比">
+        <div class="section-heading"><div><span class="section-number">18</span><h2>美债总额与金债比</h2></div><span>美国财政部 · 季度金债比</span></div>
+        <div class="chart-grid">
+          <ChartPanel title="美债总额（万亿美元）" description="按工作簿日频日期展示美国财政部债务余额" :series="[line('us_treasury_total_debt', '美债总额', '#287985')]" range="5Y" :loading="blocks['central-bank'].loading" :error="blocks['central-bank'].error" note="来源：美国财政部 Debt to the Penny；单位为万亿美元" />
+          <ChartPanel title="金债比（%）" description="工作簿提供的季度末金债比，按百分比显示" :series="[line('gold_debt_ratio', '金债比', '#ad945b')]" range="5Y" :loading="blocks['central-bank'].loading" :error="blocks['central-bank'].error" note="黄金储备只在原始披露季度末日期匹配，保留工作簿计算值" />
+        </div>
+      </DashboardSection>
+
       <DashboardSection id="global-etf" title="全球黄金 ETF 流量">
-        <div class="section-heading"><div><span class="section-number">18</span><h2>全球黄金 ETF 流量</h2></div><span>周度与月度分开展示</span></div>
+        <div class="section-heading"><div><span class="section-number">19</span><h2>全球黄金 ETF 流量</h2></div><span>周度与月度分开展示</span></div>
         <div class="tab-row" role="tablist" aria-label="全球 ETF 观察频率"><button v-for="tab in [{ id: 'weekly', name: '全球流量 · 周度' }, { id: 'monthly', name: '全球流量 · 月度' }]" :key="tab.id" role="tab" :aria-selected="etfTab === tab.id" :class="{ selected: etfTab === tab.id }" @click="etfTab = tab.id">{{ tab.name }}</button></div>
         <div class="filter-bar"><span>地区筛选</span><label v-for="r in regions" :key="r.id"><input v-model="selectedRegions" type="checkbox" :value="r.id"><i class="region-dot" :style="{ background: regionColors[r.id] }"></i>{{ r.name }}</label><label class="unit-select">统计口径<select v-model="flowUnit" aria-label="全球ETF流量口径"><option value="tonnes">吨数流量</option><option value="usd">美元资金流</option></select></label></div>
         <div class="chart-grid">
@@ -457,7 +466,7 @@ onMounted(loadAll)
       </DashboardSection>
 
       <DashboardSection id="global-central-bank" title="全球央行购金">
-        <div class="section-heading"><div><span class="section-number">19</span><h2>全球央行购金</h2></div><StatusBadge status="月度" /></div>
+        <div class="section-heading"><div><span class="section-number">20</span><h2>全球央行购金</h2></div><StatusBadge status="月度" /></div>
         <div class="filter-bar country-filter"><label>数据月份<select v-model="countryMonth" aria-label="央行购金排名月份"><option v-for="month in countryMonths" :key="month" :value="month">{{ month }}</option></select></label><span class="central-report-count">纳入机构数：{{ format(reportedCount, 0) }} / {{ centralScope?.included_entities.length || '未提供' }}</span><span>机构缺失或空值按0处理</span></div>
         <p class="central-month-summary">{{ countryMonth || '数据月份暂缺' }} · 买入量 {{ format(centralPoint('global_central_bank_gross_purchases')) }} 吨 · 卖出量 {{ format(centralPoint('global_central_bank_gross_sales')) }} 吨 · 净买入 {{ format(centralPoint('global_central_bank_net_purchases')) }} 吨</p>
         <div class="chart-grid">
@@ -479,7 +488,7 @@ onMounted(loadAll)
       <DashboardPage page="strategy" label="策略线"><StrategyLines /></DashboardPage>
       <DashboardPage page="research" label="研报复现" :pickable="false"><ResearchReplication /></DashboardPage>
       <DashboardPage page="health" label="数据健康度" :picker-options="healthPickerOptions" :picker-selected="selectedHealthModules" @picker-update="updateHealthModules">
-      <DashboardSection id="health" title="数据健康度"><div class="section-heading"><div><span class="section-number">21</span><h2>数据健康度</h2></div><span>{{ allMetadata.length }} 个指标 · {{ meta?.files.length || '—' }} 个文件</span></div><div class="health-filters"><input v-model="healthSearch" placeholder="搜索指标或来源文件" aria-label="搜索数据健康度"><select v-model="healthFrequency" aria-label="健康度频率筛选"><option>全部</option><option>日度</option><option>周度</option><option>月度</option><option>季度</option><option>未提供</option></select><select v-model="healthStatus" aria-label="健康度状态筛选"><option>全部</option><option>正常</option><option>滞后</option><option>短历史</option><option>仅最新值</option><option>人工接入</option><option value="未确认">每日17点更新</option><option>数据缺失</option></select><span>数据更新计划：每日17点</span></div>
+      <DashboardSection id="health" title="数据健康度"><div class="section-heading"><div><span class="section-number">22</span><h2>数据健康度</h2></div><span>{{ allMetadata.length }} 个指标 · {{ meta?.files.length || '—' }} 个文件</span></div><div class="health-filters"><input v-model="healthSearch" placeholder="搜索指标或来源文件" aria-label="搜索数据健康度"><select v-model="healthFrequency" aria-label="健康度频率筛选"><option>全部</option><option>日度</option><option>周度</option><option>月度</option><option>季度</option><option>未提供</option></select><select v-model="healthStatus" aria-label="健康度状态筛选"><option>全部</option><option>正常</option><option>滞后</option><option>短历史</option><option>仅最新值</option><option>人工接入</option><option value="未确认">每日17点更新</option><option>数据缺失</option></select><span>数据更新计划：每日17点</span></div>
         <div v-if="blocks.meta.loading" class="table-message">正在读取元数据…</div><div v-else-if="blocks.meta.error" class="alert caution">元信息接口失败，使用已成功接口的指标元数据；文件级信息暂不可用。</div>
         <div class="health-table"><table><thead><tr><th>数据项 / 来源</th><th>更新频率</th><th>最新观察期</th><th>历史起始</th><th>文件最近更新</th><th>数据延迟</th><th>自动化状态</th><th>数据状态</th></tr></thead><tbody><tr v-for="m in visibleHealth" :key="m.indicator_id"><td><strong>{{ m.indicator_name }}</strong><small>{{ sourceLabel(m) }}{{ m.indicator_id.startsWith('file:') && m.sheet ? ' · ' + m.sheet : '' }}</small></td><td>{{ m.frequency }}</td><td>{{ m.coverage_end || '未提供' }}</td><td>{{ m.coverage_start || '未提供' }}</td><td>{{ localTime(m.updated_at) }}</td><td>{{ m.delay_days == null ? '未提供' : m.delay_days + ' 天' }}</td><td><StatusBadge :status="automationStatusLabel(m.automation_status)" /></td><td><StatusBadge :status="m.status" /><span v-if="m.status !== '滞后' && m.statuses?.includes('滞后')" class="secondary-status">滞后</span></td></tr><tr v-if="!visibleHealth.length"><td colspan="8" class="table-message">{{ pending ? '读取中…' : '没有符合筛选条件的数据项' }}</td></tr></tbody></table></div>
         <div class="pagination"><span>共 {{ healthRows.length }} 项 · 第 {{ healthPage }} / {{ healthPages }} 页</span><button :disabled="healthPage <= 1" @click="healthPage--">上一页</button><button :disabled="healthPage >= healthPages" @click="healthPage++">下一页</button></div>

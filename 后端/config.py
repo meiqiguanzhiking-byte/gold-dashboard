@@ -17,4 +17,4 @@ LOCAL_TIMEZONE = timezone(timedelta(hours=8), name="Asia/Shanghai")
 ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"]
 CSV_ENCODINGS = ("utf-8-sig", "utf-8", "gb18030", "gbk")
 # 健康度提示阈值，不代表来源承诺的发布日期。
-LAG_DAYS = {"日度": 7, "周度": 21, "月度": 75}
+LAG_DAYS = {"日度": 7, "周度": 21, "月度": 75, "季度": 150}

@@ -66,8 +66,14 @@ def load_tables(directory: Path):
                 frames = {None: frame}
                 item["encoding"] = encoding
             elif path.suffix.lower() == ".xlsx":
-                frames = (read_bank_fx_workbook(path) if path.name == BANK_FX_SOURCE
-                          else pd.read_excel(path, sheet_name=None, engine="openpyxl"))
+                if path.name == BANK_FX_SOURCE:
+                    frames = read_bank_fx_workbook(path)
+                elif path.name == "美债总额和金债比.xlsx":
+                    # 本工作簿第10行为字段标题，前9行为标题、公式口径和来源说明。
+                    frames = pd.read_excel(path, sheet_name=None, header=9, engine="openpyxl")
+                    frames = {sheet: frame.dropna(axis=1, how="all") for sheet, frame in frames.items()}
+                else:
+                    frames = pd.read_excel(path, sheet_name=None, engine="openpyxl")
             else:
                 item.update(status="未启用", warnings=["仅启用 CSV/XLSX；Parquet 未启用"])
                 files.append(item)
